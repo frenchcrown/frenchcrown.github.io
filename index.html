@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Winamax</title><style>html,body{margin:0;background:#000}</style></head><body><script>
+// Lien : ?p=fr/71913160?target=match-71913160&b=…&o=…  -> ouvre le match dans l'app Winamax,
+// sinon le site Winamax après 1,5 s.
+var p = new URLSearchParams(location.search.slice(1).replace(/\?/g, "&"));
+var ids = (p.get("p") || "").match(/\d+/g);
+var web = "https://www.winamax.fr/paris-sportifs/";
+if (ids) {
+  var match = ids[ids.length - 1], q = new URLSearchParams();
+  var clean = function (k) { return (p.get(k) || "").replace(/[^\w-]/g, ""); };
+  q.set("target", clean("target") || "match-" + match);
+  if (clean("b")) q.set("b", clean("b"));
+  if (clean("o")) q.set("o", clean("o"));
+  web += "match/" + match;
+  var app = /Android/i.test(navigator.userAgent)
+    ? "intent://betting?" + q + "#Intent;scheme=wam;package=com.winamax.winajs;S.browser_fallback_url=" + encodeURIComponent(web) + ";end"
+    : "wam://betting?" + q;
+  var t = setTimeout(function () { location.href = web; }, 1500);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) clearTimeout(t); });
+  location.href = app;
+} else {
+  location.href = web;
+}
+</script></body></html>
